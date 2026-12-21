@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% import "icons.html" as icons %}
+{% import "cards.html" as cards %}
+{% block title %}Social Events{% endblock %}
+{% block description %}{{ intro | plain(160) }}{% endblock %}
+{% block content %}
+<div class="titlebar">
+  <h1>Find your community</h1>
+  {{ icons.feeds(root) }}
+</div>
+<div class="lead prose">{{ intro | markdown }}</div>
+{% include "search.html" %}
+<div id="browse">
+{% if listing.flat %}
+  {% if listing.groups %}
+<ul class="cards">
+    {% for community in listing.groups %}
+  {{ cards.group_card(community, root) }}
+    {% endfor %}
+</ul>
+  {% else %}
+<section class="card"><p>No communities yet.</p></section>
+  {% endif %}
+{% else %}
+  {% if listing.places %}
+<section class="card">
+  <h2>Browse by place{% if listing.label %}: {{ listing.label }}{% endif %}</h2>
+  {{ cards.place_list(listing.places, root) }}
+</section>
+  {% endif %}
+  {% if listing.unplaced %}
+<h2>Other communities</h2>
+<ul class="cards">
+    {% for community in listing.unplaced %}
+  {{ cards.group_card(community, root) }}
+    {% endfor %}
+</ul>
+  {% endif %}
+{% endif %}
+</div>
+{% endblock %}

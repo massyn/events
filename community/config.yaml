@@ -1,0 +1,7 @@
+config:
+  site_url: https://za2au.pages.dev
+  default_duration: 2h
+  intro: |
+    Find social groups and see what is on. Each group lists its upcoming events with the date, time and venue, so you can see what is coming up and where to go.
+
+    Browse by place or search for a group, then add events to your calendar or subscribe so you never miss one.

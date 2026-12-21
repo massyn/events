@@ -1,0 +1,21 @@
+event:
+  - date: 2027-01-16
+    id: fs2701
+    time: "09:00"
+    end_time: "11:00"
+    title: Saturday Coffee
+    description: |
+      Come along for a **Saturday morning coffee** at Cornerstone Cafe. It is a relaxed, drop-in catch-up, so stay for as long as suits you and leave whenever you need to.
+
+      Everyone is welcome, so bring a friend.
+    location: Cornerstone Cafe
+
+  - date: 2027-01-27
+    id: fs2701b
+    time: "18:00"
+    title: Monthly Catch-up
+    description: |
+      Come along to our **monthly catch-up** at Flagstone Tavern. It is a relaxed chance to see familiar faces, meet fellow South Africans and enjoy a good chat.
+
+      Everyone is welcome, so bring a friend.
+    location: Flagstone Tavern
