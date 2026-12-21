@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% import "icons.html" as icons %}
+{% import "cards.html" as cards %}
+{% block title %}{{ community.title }}{% endblock %}
+{% block description %}{{ community.description | plain(160) }}{% endblock %}
+{% macro event_list(events, countdown=false) %}
+<ul class="events">
+{% for event in events %}
+  <li>
+    <a href="{{ root }}{{ event.path }}/">{{ event.title }}</a>
+    <span class="meta">
+      {% if countdown %}
+      {% set days = (event.date - today).days %}
+      <strong>{% if days == 0 %}Today{% elif days == 1 %}Tomorrow{% else %}In {{ days }} days{% endif %}</strong> &middot;
+      {% endif %}
+      {{ event.date | longdate }}, {{ event.time | clock }} at {{ event.location.id }}
+    </span>
+  </li>
+{% endfor %}
+</ul>
+{% endmacro %}
+{% block content %}
+<div class="titlebar">
+  <h1>{{ community.title }}</h1>
+  {{ icons.feeds("") }}
+</div>
+{% if community.organisers or community.url %}
+<p class="meta byline">
+  {% if community.organisers %}
+  <span>{{ cards.organisers(community.organisers) }}</span>
+  {% endif %}
+  {% if community.organisers and community.url %}
+  <span aria-hidden="true">&middot;</span>
+  {% endif %}
+  {% if community.url %}
+  <a href="{{ community.url }}" rel="noopener">{{ community.url | sitename }}</a>
+  {% endif %}
+</p>
+{% endif %}
+<section class="card prose">{{ community.description | markdown }}</section>
+
+<section class="card">
+<h2>Upcoming events</h2>
+{% if community.upcoming %}
+{{ event_list(community.upcoming, true) }}
+{% else %}
+<p>No upcoming events.</p>
+{% endif %}
+</section>
+
+<section class="card">
+<h2>Calendar</h2>
+<div id="calendar">
+  <div class="cal-nav">
+    <button type="button" data-step="-1">&larr; Previous</button>
+    <strong class="cal-label" aria-live="polite"></strong>
+    <button type="button" data-step="1">Next &rarr;</button>
+  </div>
+  {% for month in months %}
+  <section class="month" data-month="{{ month.key }}">
+    <h3>{{ month.label }}</h3>
+    <table aria-label="{{ month.label }}">
+      <thead>
+        <tr>{% for name in ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] %}<th>{{ name }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+      {% for week in month.weeks %}
+        <tr>
+        {% for day in week %}
+          <td class="{{ '' if day.in_month else 'other' }}" data-date="{{ day.date.isoformat() }}">
+            <span class="day">{{ day.date.day }}</span>
+            {% for event in day.events %}
+            <a class="chip {{ 'past' if event.date < today else '' }}" href="{{ root }}{{ event.path }}/" title="{{ event.title }}, {{ event.time | clock }}">{{ event.title }}</a>
+            {% endfor %}
+          </td>
+        {% endfor %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endfor %}
+</div>
+</section>
+
+<section class="card">
+<h2>Past events</h2>
+{% if community.past %}
+{{ event_list(community.past) }}
+{% else %}
+<p>No past events.</p>
+{% endif %}
+</section>
+
+<script>
+(function () {
+  var months = document.querySelectorAll("#calendar .month");
+  if (!months.length) return;
+  document.documentElement.classList.add("js");
+  var keys = Array.prototype.map.call(months, function (m) { return m.dataset.month; });
+  var now = new Date();
+  var pad = function (n) { return String(n).padStart(2, "0"); };
+  var thisMonth = now.getFullYear() + "-" + pad(now.getMonth() + 1);
+  var index = keys.indexOf(thisMonth);
+  if (index < 0) index = thisMonth < keys[0] ? 0 : keys.length - 1;
+  var todayCell = document.querySelector('#calendar td[data-date="' + thisMonth + "-" + pad(now.getDate()) + '"]');
+  if (todayCell) todayCell.classList.add("today");
+  var buttons = document.querySelectorAll("#calendar .cal-nav button");
+  var label = document.querySelector("#calendar .cal-label");
+  function show(n) {
+    index = n;
+    months.forEach(function (m, i) { m.hidden = i !== index; });
+    buttons[0].disabled = index === 0;
+    buttons[1].disabled = index === months.length - 1;
+    label.textContent = months[index].querySelector("h3").textContent;
+  }
+  buttons.forEach(function (b) {
+    b.addEventListener("click", function () { show(index + Number(b.dataset.step)); });
+  });
+  show(index);
+})();
+</script>
+{% endblock %}

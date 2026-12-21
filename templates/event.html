@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% import "icons.html" as icons %}
+{% import "cards.html" as cards %}
+{% block title %}{{ event.title }} | {{ community.title }}{% endblock %}
+{% block description %}{{ event.date | longdate }}, {{ event.start | clock }} at {{ event.location.id }}. {{ event.description | plain(110) }}{% endblock %}
+{% block content %}
+<h1>{{ event.title }}</h1>
+<p class="meta">Hosted by <a href="{{ root }}{{ community.slug }}/">{{ community.title }}</a></p>
+{% if event.organisers %}
+<p class="meta">{{ cards.organisers(event.organisers) }}</p>
+{% endif %}
+
+{% if event.date >= today %}
+<p class="actions">
+  <a class="btn" href="event.ics">Add to calendar</a>
+  <a class="btn" href="{{ google_url }}" rel="noopener">Google Calendar</a>
+</p>
+{% endif %}
+
+<section class="card prose">
+  <p class="when"><strong>{{ event.date | longdate }}</strong><br>{{ event.start | clock }} to {{ event.end | clock }}{% if event.end.date() != event.start.date() %} (next day){% endif %}{% if event.date < today %} (past event){% endif %}</p>
+  {{ event.description | markdown }}
+</section>
+
+<section class="card">
+<h2>Location</h2>
+<dl class="details">
+  <dt>Venue</dt><dd>{{ event.location.id }}</dd>
+  {% if event.location.address %}
+  <dt>Address</dt><dd><a href="https://www.google.com/maps/search/?api=1&query={{ event.location.address | urlencode }}">{{ event.location.address }}</a></dd>
+  {% endif %}
+  {% if event.location.phone %}
+  <dt>Phone</dt><dd><a href="tel:{{ event.location.phone | replace(' ', '') }}">{{ event.location.phone }}</a></dd>
+  {% endif %}
+  {% if event.location.email %}
+  <dt>Email</dt><dd><a href="mailto:{{ event.location.email }}">{{ event.location.email }}</a></dd>
+  {% endif %}
+  {% if event.location.url %}
+  <dt>Website</dt><dd><a href="{{ event.location.url }}">{{ event.location.url }}</a></dd>
+  {% endif %}
+</dl>
+{% if map_url %}
+<div class="map">
+  <iframe class="map-frame" src="{{ map_url }}" title="Map of {{ event.location.id }}" loading="lazy"></iframe>
+  <p class="map-actions"><a class="touch" href="{{ osm_url }}" rel="noopener">Open in OpenStreetMap</a></p>
+</div>
+{% endif %}
+</section>
+
+{% if event.date >= today %}
+<p class="share-row"><button type="button" class="btn quiet" id="share-open" hidden>{{ icons.share() }} Share this event</button></p>
+{% endif %}
+{% if event.date >= today %}
+<dialog id="share" class="modal" aria-labelledby="share-title">
+  <h2 id="share-title">Share this event</h2>
+  <p class="meta">Copy this message, then paste it into WhatsApp or any chat.</p>
+  <textarea id="share-text" rows="12" readonly aria-label="Message to share">{{ share_text }}</textarea>
+  <p class="meta" id="share-status" aria-live="polite"></p>
+  <div class="modal-actions">
+    <button type="button" class="btn primary" id="share-copy">Copy to clipboard</button>
+    <button type="button" class="btn" id="share-close">Close</button>
+  </div>
+</dialog>
+<script>
+(function () {
+  var dialog = document.getElementById("share");
+  var open = document.getElementById("share-open");
+  if (!dialog || !dialog.showModal) return;
+  var text = document.getElementById("share-text");
+  var status = document.getElementById("share-status");
+
+  function copy() {
+    text.focus();
+    text.select();
+    var done = function () { status.textContent = "Copied to clipboard. Now paste it into a chat."; };
+    var fail = function () { status.textContent = "Could not copy automatically. Press Copy to clipboard."; };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text.value).then(done, fail);
+    } else {
+      try { document.execCommand("copy") ? done() : fail(); } catch (e) { fail(); }
+    }
+  }
+
+  open.hidden = false;
+  open.addEventListener("click", function () {
+    status.textContent = "";
+    dialog.showModal();
+    copy();
+  });
+  dialog.addEventListener("close", function () { open.focus(); });
+  document.getElementById("share-copy").addEventListener("click", copy);
+  document.getElementById("share-close").addEventListener("click", function () { dialog.close(); });
+  dialog.addEventListener("click", function (e) { if (e.target === dialog) dialog.close(); });
+})();
+</script>
+{% endif %}
+{% endblock %}

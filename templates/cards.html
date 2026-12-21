@@ -1,0 +1,21 @@
+{% macro group_card(community, root) %}
+<li class="card">
+  <h3><a href="{{ root }}{{ community.slug }}/">{{ community.title }}</a></h3>
+  {% if community.location %}
+  <p class="meta">{{ community.location }}</p>
+  {% endif %}
+  {% if community.upcoming %}
+  <p class="meta">Next event: {{ community.upcoming[0].title }}, {{ community.upcoming[0].date | shortdate }}</p>
+  {% else %}
+  <p class="meta">No upcoming events</p>
+  {% endif %}
+</li>
+{% endmacro %}
+{% macro place_list(places, root) %}
+<ul class="places">
+{% for place in places %}
+  <li><a href="{{ root }}{{ place.url }}">{{ place.label }}</a> <span class="count">{{ place.count }} {{ "group" if place.count == 1 else "groups" }}</span></li>
+{% endfor %}
+</ul>
+{% endmacro %}
+{% macro organisers(people) %}Organised by {% for person in people %}{% if person.url %}<a href="{{ person.url }}" rel="noopener nofollow">{{ person.name }}</a>{% else %}{{ person.name }}{% endif %}{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %}{% endmacro %}

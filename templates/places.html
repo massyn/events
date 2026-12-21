@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% import "cards.html" as cards %}
+{% block title %}Browse by place | Social Events{% endblock %}
+{% block description %}Browse community groups by place.{% endblock %}
+{% block content %}
+<h1>Browse by place</h1>
+{% include "search.html" %}
+<div id="browse">
+{% if places %}
+<section class="card">
+  {{ cards.place_list(places, root) }}
+</section>
+{% else %}
+<section class="card"><p>No places yet.</p></section>
+{% endif %}
+</div>
+{% endblock %}

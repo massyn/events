@@ -1,0 +1,58 @@
+<section class="card search" id="search" role="search" hidden>
+  <label for="q">Search groups and places</label>
+  <input id="q" type="search" autocomplete="off" placeholder="For example Flagstone or Logan">
+  <p class="meta" id="results-status" aria-live="polite"></p>
+  <ul class="results" id="results"></ul>
+</section>
+<script>
+(function () {
+  var box = document.getElementById("search");
+  var input = document.getElementById("q");
+  var list = document.getElementById("results");
+  var status = document.getElementById("results-status");
+  var root = "{{ root }}";
+  var entries = null;
+  box.hidden = false;
+
+  function load() {
+    if (entries) return Promise.resolve(entries);
+    return fetch(root + "search.json").then(function (r) { return r.json(); }).then(function (data) {
+      data.forEach(function (e) { e.hay = (e.n + " " + e.l).toLowerCase(); });
+      return (entries = data);
+    });
+  }
+
+  function show(query) {
+    var tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
+    list.textContent = "";
+    var browse = document.getElementById("browse");
+    if (browse) browse.hidden = tokens.length > 0;
+    if (!tokens.length) { status.textContent = ""; return; }
+    var found = entries.filter(function (e) {
+      return tokens.every(function (t) { return e.hay.indexOf(t) >= 0; });
+    });
+    found.sort(function (a, b) {
+      var rank = function (e) { return (e.n.toLowerCase().indexOf(tokens[0]) === 0 ? 0 : 2) + (e.t === "group" ? 0 : 1); };
+      return rank(a) - rank(b) || a.n.localeCompare(b.n);
+    });
+    found.slice(0, 30).forEach(function (e) {
+      var li = document.createElement("li");
+      var a = document.createElement("a");
+      a.href = root + e.u;
+      a.textContent = e.n;
+      var meta = document.createElement("span");
+      meta.className = "meta";
+      meta.textContent = (e.t === "group" ? "Group" : "Place, " + e.c + (e.c === 1 ? " group" : " groups")) + (e.l ? " in " + e.l : "");
+      li.appendChild(a);
+      li.appendChild(meta);
+      list.appendChild(li);
+    });
+    status.textContent = found.length
+      ? (found.length > 30 ? "Showing the first 30 of " + found.length + " matches" : found.length + (found.length === 1 ? " match" : " matches"))
+      : "Nothing matches. Try fewer words.";
+  }
+
+  input.addEventListener("input", function () { load().then(function () { show(input.value); }); });
+  input.addEventListener("focus", load);
+})();
+</script>
