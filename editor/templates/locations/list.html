@@ -1,0 +1,52 @@
+{% extends "layout.html" %}
+{% block title %}Locations{% endblock %}
+{% block content %}
+<div class="titlebar">
+  <h1>Locations</h1>
+  <a class="btn primary" href="{{ url_for('locations.create', group=group if group != '~' else '') }}">Add location</a>
+</div>
+
+<form class="card filters" method="get" role="search">
+  <div>
+    <label for="q">Search</label>
+    <input id="q" name="q" type="search" value="{{ query }}" placeholder="Name, address, phone, email or website">
+  </div>
+  <div>
+    <label for="group">Group</label>
+    <select id="group" name="group" data-autosubmit>
+      <option value="">All groups</option>
+      <option value="~"{% if group == '~' %} selected{% endif %}>No group</option>
+      {% for g in groups %}
+      <option value="{{ g.folder }}"{% if g.folder == group %} selected{% endif %}>{{ g.title }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="actions">
+    <button class="btn primary" type="submit">Filter</button>
+    {% if query or group %}<a class="btn" href="{{ url_for('locations.index') }}">Clear</a>{% endif %}
+  </div>
+</form>
+
+<p class="meta" role="status">Showing {{ rows|length }} of {{ total }}</p>
+{% if rows %}
+<div class="table-wrap card">
+  <table class="table">
+    <thead>
+      <tr><th scope="col">Name</th><th scope="col">Address</th><th scope="col">Group</th><th scope="col">Map</th></tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr data-href="{{ url_for('locations.edit', name=row.name) }}">
+        <td><a href="{{ url_for('locations.edit', name=row.name) }}">{{ row.name }}</a></td>
+        <td>{{ row.address or "" }}</td>
+        <td>{{ row.group or "No group" }}</td>
+        <td><a href="{{ osm_url(row) }}" target="_blank" rel="noopener">{{ "Pin" if row.get('lat') is not none else "Search" }}<span class="visually-hidden"> on OpenStreetMap, {{ row.name }}</span></a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="card">No locations match.</p>
+{% endif %}
+{% endblock %}

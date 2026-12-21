@@ -1,0 +1,59 @@
+{% extends "layout.html" %}
+{% block title %}{{ "Edit community" if folder else "Add community" }}{% endblock %}
+{% block content %}
+<h1>{{ "Edit community" if folder else "Add community" }}</h1>
+<form class="card form" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <label for="title">Title</label>
+  <input id="title" name="title" value="{{ values.title }}" required>
+  <p class="hint">Becomes the page address, so renaming it changes the link.</p>
+
+  {% if not folder %}
+  <label for="folder">Folder</label>
+  <input id="folder" name="folder" value="{{ values.folder }}" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="Leave blank to use the title">
+  <p class="hint">Only groups the files on disk. Lowercase letters, digits and hyphens.</p>
+  {% endif %}
+
+  <label for="location">Place</label>
+  <input id="location" name="location" value="{{ values.location }}" placeholder="State / Area / Suburb">
+  <p class="hint">Match the spelling of the other communities, for example Queensland, not QLD.</p>
+
+  <label for="timezone">Timezone</label>
+  <input id="timezone" name="timezone" value="{{ values.timezone }}" list="zones" required>
+  <datalist id="zones">{% for zone in timezones %}<option value="{{ zone }}">{% endfor %}</datalist>
+
+  <label for="url">Group website</label>
+  <input id="url" name="url" type="url" value="{{ values.url }}" placeholder="https://">
+
+  <label for="organisers">Organisers</label>
+  <textarea id="organisers" name="organisers" rows="3" placeholder="Sam | https://www.facebook.com/sam">{{ values.organisers }}</textarea>
+  <p class="hint">One per line: a name, or a name then <code>|</code> and a profile link. Only add people who agreed.</p>
+
+  <label for="description">Description</label>
+  <textarea id="description" name="description" rows="8" required>{{ values.description }}</textarea>
+  <p class="hint">Markdown. Bold is **text**.</p>
+
+  <div class="actions">
+    <button class="btn primary" type="submit">Save</button>
+    <a class="btn" href="{{ url_for('communities.show', folder=folder) if folder else url_for('communities.index') }}">Cancel</a>
+    {% if folder %}
+    <button class="btn danger" type="button" data-open="delete-dialog">Delete</button>
+    {% endif %}
+  </div>
+</form>
+
+{% if folder %}
+<dialog class="modal" id="delete-dialog" aria-labelledby="delete-title">
+  <form method="post" action="{{ url_for('communities.delete', folder=folder) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2 id="delete-title">Delete this community?</h2>
+    <p>This removes <strong>{{ values.title }}</strong> from the site. It cannot be undone here, but git still has it.</p>
+    <div class="modal-actions">
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button class="btn danger" type="submit">Delete</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
+{% endblock %}

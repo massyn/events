@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+{% block title %}Communities{% endblock %}
+{% block content %}
+<div class="titlebar">
+  <h1>Communities</h1>
+  <a class="btn primary" href="{{ url_for('communities.create') }}">Add community</a>
+</div>
+
+<form class="card filters" method="get" role="search">
+  <div>
+    <label for="q">Search</label>
+    <input id="q" name="q" type="search" value="{{ query }}" placeholder="Title, place, folder or description">
+  </div>
+  <div>
+    <label for="location">Place</label>
+    <select id="location" name="location" data-autosubmit>
+      <option value="">All places</option>
+      {% for place in places %}
+      <option value="{{ place }}"{% if place == location %} selected{% endif %}>{{ place }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="actions">
+    <button class="btn primary" type="submit">Filter</button>
+    {% if query or location %}<a class="btn" href="{{ url_for('communities.index') }}">Clear</a>{% endif %}
+  </div>
+</form>
+
+<p class="meta" role="status">Showing {{ rows|length }} of {{ total }}</p>
+{% if rows %}
+<div class="table-wrap card">
+  <table class="table">
+    <thead>
+      <tr><th scope="col">Title</th><th scope="col">Place</th><th scope="col">Timezone</th><th scope="col">Folder</th></tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr data-href="{{ url_for('communities.show', folder=row.folder) }}">
+        <td><a href="{{ url_for('communities.show', folder=row.folder) }}">{{ row.title }}</a></td>
+        <td>{{ row.location or "" }}</td>
+        <td>{{ row.timezone }}</td>
+        <td><code>{{ row.folder }}</code></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="card">No communities match.</p>
+{% endif %}
+{% endblock %}

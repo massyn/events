@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+{% block title %}{{ community.title }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ url_for('communities.index') }}">&larr; All communities</a></p>
+<div class="titlebar">
+  <h1>{{ community.title }}</h1>
+  <a class="btn" href="{{ url_for('communities.edit', folder=folder) }}">Edit community</a>
+</div>
+
+<section class="card" aria-label="Community details">
+  <dl class="details">
+    <dt>Place</dt><dd>{{ community.location or "Not set" }}</dd>
+    <dt>Timezone</dt><dd>{{ community.timezone }}</dd>
+    {% if community.url %}<dt>Website</dt><dd><a href="{{ community.url }}" target="_blank" rel="noopener">{{ community.url }}</a></dd>{% endif %}
+    {% if organisers %}<dt>Organisers</dt><dd>{% for person in organisers %}{% if person.url %}<a href="{{ person.url }}" target="_blank" rel="noopener">{{ person.name }}</a>{% else %}{{ person.name }}{% endif %}{{ ", " if not loop.last }}{% endfor %}</dd>{% endif %}
+    <dt>Folder</dt><dd><code>{{ folder }}</code></dd>
+  </dl>
+  <p class="description">{{ community.description }}</p>
+</section>
+
+<div class="titlebar">
+  <h2>Events</h2>
+  <a class="btn primary" href="{{ url_for('events.create', folder=folder) }}">Add event</a>
+</div>
+
+{% macro event_table(rows, caption) %}
+<div class="table-wrap card">
+  <table class="table">
+    <caption>{{ caption }}</caption>
+    <thead>
+      <tr><th scope="col">Date</th><th scope="col">Time</th><th scope="col">Title</th><th scope="col">Location</th><th scope="col">Id</th></tr>
+    </thead>
+    <tbody>
+      {% for e in rows %}
+      {% set edit_url = url_for('events.edit', folder=folder, file=e.rel, index=e.index) %}
+      <tr data-href="{{ edit_url }}">
+        <td>{{ e.date.strftime("%a %d %b %Y") if e.date.strftime is defined else e.date }}</td>
+        <td>{{ clock(e.time) }}{% if e.end_time %} - {{ clock(e.end_time) }}{% endif %}</td>
+        <td><a href="{{ edit_url }}">{{ e.title }}</a></td>
+        <td>{{ e.location }}</td>
+        <td><code>{{ e.id or "" }}</code></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}
+
+{% if upcoming %}{{ event_table(upcoming, "Upcoming events") }}{% else %}<p class="card">No upcoming events.</p>{% endif %}
+{% if past %}{{ event_table(past, "Past events") }}{% endif %}
+{% endblock %}

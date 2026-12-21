@@ -1,0 +1,93 @@
+{% extends "layout.html" %}
+{% block title %}{{ "Edit location" if original else "Add location" }}{% endblock %}
+{% block content %}
+<h1>{{ "Edit location" if original else "Add location" }}</h1>
+<form class="card form" method="post" data-venue-form data-nominatim="{{ config.NOMINATIM_URL }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <label for="group">Group</label>
+  <select id="group" name="group">
+    <option value="">No group (shared by all)</option>
+    {% for g in groups %}
+    <option value="{{ g.folder }}"{% if g.folder == values.group %} selected{% endif %}>{{ g.title }}</option>
+    {% endfor %}
+  </select>
+  <p class="hint">Decides which folder the file lives in. Any group can still use any venue.</p>
+
+  <label for="name">Name</label>
+  <div class="name-row">
+    <input id="name" name="name" value="{{ values.name }}" required autocomplete="off">
+    <button class="btn" type="button" data-lookup>Lookup</button>
+  </div>
+  <p class="hint">Lookup finds the place on OpenStreetMap and fills in the name, address and map position. Events refer to the venue by exactly this name.</p>
+
+  <fieldset class="place">
+    <legend>Address and map position</legend>
+
+    <label for="address">Address</label>
+    <input id="address" name="address" value="{{ values.address }}" required placeholder="242 Homestead Dr, Flagstone QLD 4280, Australia">
+    <p class="hint">Written as you would type it into a map search. It becomes the Google Maps link.</p>
+
+    <div class="coord-row">
+      <div>
+        <label for="lat">Latitude</label>
+        <input id="lat" name="lat" value="{{ values.lat }}" inputmode="decimal" placeholder="-27.809122">
+      </div>
+      <div>
+        <label for="long">Longitude</label>
+        <input id="long" name="long" value="{{ values.long }}" inputmode="decimal" placeholder="152.953697">
+      </div>
+    </div>
+
+    <div class="map-box">
+      <iframe class="map-frame" id="map-frame" title="Map of the venue" loading="lazy"{% if map_url %} src="{{ map_url }}"{% else %} hidden{% endif %}></iframe>
+      <p class="map-empty" id="map-empty"{% if map_url %} hidden{% endif %}>No map position yet. Use Lookup, or enter the latitude and longitude.</p>
+    </div>
+  </fieldset>
+
+  <label for="url">Website</label>
+  <input id="url" name="url" type="url" value="{{ values.url }}" placeholder="https://">
+
+  <label for="phone">Phone</label>
+  <input id="phone" name="phone" type="tel" value="{{ values.phone }}" placeholder="+61 7 2145 9300">
+
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" value="{{ values.email }}">
+
+  <div class="actions">
+    <button class="btn primary" type="submit">Save</button>
+    <a class="btn" href="{{ url_for('locations.index') }}">Cancel</a>
+    {% if original %}
+    <button class="btn danger" type="button" data-open="delete-dialog">Delete</button>
+    {% endif %}
+  </div>
+</form>
+
+<dialog class="modal" id="lookup-dialog" aria-labelledby="lookup-title">
+  <h2 id="lookup-title">Find the place</h2>
+  <form class="search-row" role="search">
+    <label class="visually-hidden" for="lookup-query">Place name or address</label>
+    <input id="lookup-query" type="search" autocomplete="off" placeholder="Name, or name and suburb">
+    <button class="btn primary" type="submit">Search</button>
+  </form>
+  <p class="hint" data-status role="status"></p>
+  <ul class="results" data-results></ul>
+  <div class="modal-actions">
+    <button class="btn" type="button" data-close>Cancel</button>
+  </div>
+</dialog>
+
+{% if original %}
+<dialog class="modal" id="delete-dialog" aria-labelledby="delete-title">
+  <form method="post" action="{{ url_for('locations.delete', name=original.name) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2 id="delete-title">Delete this location?</h2>
+    <p>This removes <strong>{{ original.name }}</strong>. If an event still uses it, the delete is refused.</p>
+    <div class="modal-actions">
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button class="btn danger" type="submit">Delete</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
+{% endblock %}
