@@ -1,0 +1,83 @@
+{% extends "layout.html" %}
+{% block title %}{{ "Edit event" if original else "Add event" }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ url_for('communities.show', folder=folder) }}">&larr; {{ community.title }}</a></p>
+<h1>{{ "Edit event" if original else "Add event" }}</h1>
+<form class="card form" method="post" data-event-form data-prefix="{{ id_prefix }}" data-taken='{{ taken_ids | tojson }}'{% if not original %} data-suggest{% endif %}>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <label for="title">Title</label>
+  <input id="title" name="title" value="{{ values.title }}" required>
+
+  <div class="coord-row three">
+    <div>
+      <label for="date">Date</label>
+      <input id="date" name="date" type="date" value="{{ values.date }}" required>
+    </div>
+    <div>
+      <label for="time">Starts</label>
+      <input id="time" name="time" type="time" value="{{ values.time }}" required>
+    </div>
+    <div>
+      <label for="end_time">Ends</label>
+      <input id="end_time" name="end_time" type="time" value="{{ values.end_time }}">
+    </div>
+  </div>
+  <p class="hint">Times are in {{ community.timezone }}. Without an end time the site's default length applies.</p>
+
+  <label for="location">Location</label>
+  <select id="location" name="location" required>
+    <option value="">Choose a venue</option>
+    {% for label, found in venue_groups %}
+    <optgroup label="{{ label }}">
+      {% for v in found %}<option value="{{ v.name }}"{% if v.name == values.location %} selected{% endif %}>{{ v.name }}</option>{% endfor %}
+    </optgroup>
+    {% endfor %}
+    {% if values.location and values.location not in venue_names %}
+    <option value="{{ values.location }}" selected>{{ values.location }} (not found)</option>
+    {% endif %}
+  </select>
+  <p class="hint">Not listed? <a href="{{ url_for('locations.create', group=folder) }}" target="_blank" rel="noopener">Add a location</a>, then reload this page.</p>
+
+  <label for="description">Description</label>
+  <textarea id="description" name="description" rows="8" required>{{ values.description }}</textarea>
+  <p class="hint">Markdown. Bold is **text**.</p>
+
+  <label for="id">Id</label>
+  {% if locked_id %}
+  <input id="id" name="id" value="{{ values.id }}" readonly>
+  <p class="hint">Fixed. The id is this event's permanent address, so it can no longer be changed.</p>
+  {% else %}
+  <input id="id" name="id" value="{{ values.id }}" pattern="[a-z0-9]+(-[a-z0-9]+)*" autocomplete="off">
+  <p class="hint">The event's permanent short address: the group's letters, then the year and month, and a letter if there are two in a month. Suggested from the date. It cannot be changed after saving.</p>
+  {% endif %}
+
+  <label for="organisers">Organisers</label>
+  <textarea id="organisers" name="organisers" rows="2" placeholder="Sam | https://www.facebook.com/sam">{{ values.organisers }}</textarea>
+  <p class="hint">Only if different from the community's. One per line: a name, or a name then <code>|</code> and a profile link.</p>
+
+  <div class="actions">
+    <button class="btn primary" type="submit">Save</button>
+    <a class="btn" href="{{ url_for('communities.show', folder=folder) }}">Cancel</a>
+    {% if original %}
+    <button class="btn danger" type="button" data-open="delete-dialog">Delete</button>
+    {% endif %}
+  </div>
+</form>
+
+{% if original %}
+<dialog class="modal" id="delete-dialog" aria-labelledby="delete-title">
+  <form method="post" action="{{ url_for('events.delete', folder=folder) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="file" value="{{ original.rel }}">
+    <input type="hidden" name="index" value="{{ original.index }}">
+    <h2 id="delete-title">Delete this event?</h2>
+    <p>This removes <strong>{{ original.title }}</strong> from {{ community.title }}. Anyone with its link will find nothing there.</p>
+    <div class="modal-actions">
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button class="btn danger" type="submit">Delete</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
+{% endblock %}

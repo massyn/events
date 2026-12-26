@@ -1,7 +1,7 @@
 """Render the loaded community data to a static website with Jinja2.
 
-Links are relative, so the site works from a sub-path (GitHub Pages) and from
-the root of a domain (Cloudflare Pages) alike.
+Links are relative, so the site works from a sub-path (github.io/events/) and from
+the root of a custom domain alike.
 """
 
 import calendar
