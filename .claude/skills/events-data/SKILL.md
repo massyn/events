@@ -171,7 +171,7 @@ event:
 
 ```yaml
 config:
-  site_url: https://za2au.pages.dev   # absolute links in feeds, calendars and share text
+  site_url: https://events.massyn.net   # absolute links in feeds, calendars and share text
   default_duration: 2h                # 2h, 90m or 1h30m
   list_threshold: 12                  # optional: up to this many groups a page lists them all
   rss_days: 90                        # optional: how far ahead the RSS feed looks
